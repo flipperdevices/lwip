@@ -111,6 +111,7 @@ static struct udp_pcb *mdns_pcb;
 NETIF_DECLARE_EXT_CALLBACK(netif_callback)
 #endif
 static mdns_name_result_cb_t mdns_name_result_cb;
+static void* mdns_name_result_cb_context;
 
 #define NETIF_TO_HOST(netif) (struct mdns_host*)(netif_get_client_data(netif, mdns_netif_client_id))
 
@@ -1786,7 +1787,7 @@ mdns_probe_conflict(struct netif *netif, s8_t slot)
 
   /* Inform the host on the conflict, if a callback is set */
   if (mdns_name_result_cb != NULL) {
-    mdns_name_result_cb(netif, MDNS_PROBING_CONFLICT, slot);
+    mdns_name_result_cb(netif, MDNS_PROBING_CONFLICT, slot, mdns_name_result_cb_context);
   }
   /* TODO: rename and call restart if no mdns_name_result_cb was set? */
 }
@@ -2331,7 +2332,7 @@ mdns_probe_and_announce(void* arg)
         mdns->rate_limit_activated = 0;
         /* Let the client know probing was successful */
         if (mdns_name_result_cb != NULL) {
-          mdns_name_result_cb(netif, MDNS_PROBING_SUCCESSFUL, 0);
+          mdns_name_result_cb(netif, MDNS_PROBING_SUCCESSFUL, 0, mdns_name_result_cb_context);
         }
       }
 
@@ -2749,9 +2750,10 @@ mdns_resp_announce(struct netif *netif)
 /** Register a callback function that is called if probing is completed successfully
  * or with a conflict. */
 void
-mdns_resp_register_name_result_cb(mdns_name_result_cb_t cb)
+mdns_resp_register_name_result_cb(mdns_name_result_cb_t cb, void* context)
 {
   mdns_name_result_cb = cb;
+  mdns_name_result_cb_context = context;
 }
 
 /**
