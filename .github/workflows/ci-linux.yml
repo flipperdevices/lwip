@@ -14,7 +14,7 @@ jobs:
     env:
       CC: ${{ matrix.compiler }}
       LSAN_OPTIONS: verbosity=1:log_threads=1
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
     - uses: actions/checkout@v4
