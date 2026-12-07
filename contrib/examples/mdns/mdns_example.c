@@ -44,8 +44,9 @@ srv_txt(struct mdns_service *service, void *txt_userdata)
 
 #if LWIP_MDNS_RESPONDER
 static void
-mdns_example_report(struct netif* netif, u8_t result, s8_t service)
+mdns_example_report(struct netif* netif, u8_t result, s8_t service, void* context)
 {
+  (void)context;
   LWIP_PLATFORM_DIAG(("mdns status[netif %d][service %d]: %d\n", netif->num, service, result));
 }
 #endif
@@ -54,7 +55,7 @@ void
 mdns_example_init(void)
 {
 #if LWIP_MDNS_RESPONDER
-  mdns_resp_register_name_result_cb(mdns_example_report);
+  mdns_resp_register_name_result_cb(mdns_example_report, NULL);
   mdns_resp_init();
   mdns_resp_add_netif(netif_default, "lwip");
   mdns_resp_add_service(netif_default, "myweb", "_http", DNSSD_PROTO_TCP, 80, srv_txt, NULL);
